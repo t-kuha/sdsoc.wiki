@@ -8,7 +8,7 @@ Let's migrate fft_single example in Vivado HLS to SDSoC...
 ## 1. Import fft_single example into SDSoC
 
 First off, create an SDSoC project named _fft_single_: 
-![](![Create SDSoC Project](wiki/image/11.png))
+![Create SDSoC Project](wiki/image/11.png)
 Choose Zybo as platform:
 
 ... and Linux SMP as Software platform:
