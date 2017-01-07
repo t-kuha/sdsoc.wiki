@@ -1,4 +1,4 @@
-Let's migrate fft_single example in Vivado HLS to SDSoC...
+Let's migrate _fft_single_ example in Vivado HLS to SDSoC...
 
 - SDSoC version used: 2016.3
 
@@ -64,7 +64,15 @@ We now have to resolve these WARNINGs & ERRORs...
 
 To reduce data transaction time, use sds_alloc() to allocate memory for in/out data:
 
-.. and remember to release those memories ...
+
+
+.. and remember to release those memories using sds_free()...
+`//    static cmpxDataIn xn_input[SAMPLES];`
+`//    static cmpxDataOut xk_output[SAMPLES];`
+    `float* in_re = (float*) sds_alloc(SAMPLES*sizeof(float));`
+    `float* in_im = (float*) sds_alloc(SAMPLES*sizeof(float));`
+    `float* out_re = (float*) sds_alloc(SAMPLES*sizeof(float));`
+    `float* out_im = (float*) sds_alloc(SAMPLES*sizeof(float));`
 
 
 ## 3. Build HW & Run it!
@@ -77,7 +85,7 @@ To reduce data transaction time, use sds_alloc() to allocate memory for in/out d
 
 - Insert the SD card to your Zybo & power on to boot Linux.
 
-- _cd_ to _/mnt_ & run the program as follows: cd /mnt && /mnt/fft_single
+- cd to /mnt (where the program is located) & run the program as follows: _cd /mnt && /mnt/fft_single_
 
 - TEST passed!
 
