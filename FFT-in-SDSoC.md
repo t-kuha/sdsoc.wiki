@@ -13,10 +13,15 @@ First off, create an SDSoC project named _fft_single_:
 
 Choose Zybo as platform:
 
+![Create SDSoC Project](image/12.png)
+
 ... and Linux SMP as Software platform:
+
+![Create SDSoC Project](image/13.png)
 
 ... we do not use Templates (select Empty Application):
 
+![Create SDSoC Project](image/14.png)
 
 Locate fft_single example file in: _< SDSoC installation path >/2016.3/Vivado_HLS/examples/design/FFT/fft_single_
 
