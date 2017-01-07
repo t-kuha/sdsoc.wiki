@@ -59,7 +59,7 @@ The compilation log (sds_fft_top.log) should look like this with some WARNINGs a
 We now have to resolve these WARNINGs & ERRORs...
 
 ### 2.2.1 WARNINGs 
-According to page 58 of UG1027 (SDSoC Environment User Guide, 2016.3), _#pragma HLS interface_ for a top-level function argument is ignored, we have to comment those pragmas in _fft_top.cpp_:
+According to page 58 of UG1027 (SDSoC Environment User Guide, 2016.3), _#pragma HLS interface_ for a top-level function argument is ignored, so we have to comment those pragmas out in _fft_top.cpp_:
 
 >     //#pragma HLS interface ap_hs port=direction
 >     //#pragma HLS interface ap_fifo depth=1 port=ovflo
@@ -68,7 +68,63 @@ According to page 58 of UG1027 (SDSoC Environment User Guide, 2016.3), _#pragma 
 
 ### 2.2.2 ERRORs
 
+Since there is also a restriction on the data width of the arguments of top level function, _i.e._ arguments' data width must be of 8/16/32/64 bits, we also need to change data type of _complex<data_in_t> in[FFT_LENGTH]_ & _complex<data_out_t> out[FFT_LENGTH]_. Here, for the sake of simplicity, we define the arguments (_in_ & _out_) as 32-bit floating point (_float_), and convert data type in the HW function.
 
+- Let's redefine _fft_top()_. Note we have to define an argument for real & imaginary part　separately:
+
+>     void fft_top(
+>     bool direction,
+>     // cmpxDataIn in[FFT_LENGTH],
+>     // cmpxDataOut out[FFT_LENGTH],
+>     float in_re[FFT_LENGTH], float in_im[FFT_LENGTH],
+>     float out_re[FFT_LENGTH], float out_im[FFT_LENGTH],
+>     bool* ovflo);
+
+- We rewrite HW sub functions accordingly:
+
+>     void dummy_proc_fe(
+>         bool direction,
+>         config_t* config, 
+>         // cmpxDataIn in[FFT_LENGTH],
+>         float in_re[FFT_LENGTH],
+>         float in_im[FFT_LENGTH],
+>         cmpxDataIn out[FFT_LENGTH])
+>     {
+>     int i;
+>     config->setDir(direction);
+>     config->setSch(0x2AB);
+>         for (i=0; i< FFT_LENGTH; i++){
+>             // out[i] = in[i];
+>             out[i].real(in_re[i]);
+>             out[i].imag(in_im[i]);
+>         }
+>     }
+
+>     void dummy_proc_be(
+>         status_t* status_in, 
+>         bool* ovflo,
+>         cmpxDataOut in[FFT_LENGTH],
+>         float out_re[FFT_LENGTH],
+>         float out_im[FFT_LENGTH]
+>         /*cmpxDataOut out[FFT_LENGTH]*/)
+>     {
+>         int i; 
+>         for (i=0; i< FFT_LENGTH; i++){
+>             // out[i] = in[i];
+>     	      out_re[i] = in[i].real();
+>     	      out_im[i] = in[i].imag();
+>          }
+>          *ovflo = status_in->getOvflo() & 0x1;
+>      }
+
+and main():
+
+>     // static cmpxDataIn xn_input[SAMPLES];
+>     // static cmpxDataOut xk_output[SAMPLES];
+>     float in_re[SAMPLES] = {0};
+>     float in_im[SAMPLES] = {0};
+>     float out_re[SAMPLES] = {0};
+>     float out_im[SAMPLES] = {0};
 
 ## 2.3 Optimize for performance
 
@@ -87,7 +143,7 @@ To reduce data transaction time, use _sds_alloc()_ to allocate memory for in/out
 >     sds_free(out_im);
 
 
-In fft_top.h, add SDSoC pragma to let SDSoC estimate AXI_DMA_SIMPLE:
+In _fft_top.h_, add SDSoC pragma to let SDSoC estimate AXI_DMA_SIMPLE:
 
 >     #pragma SDS data mem_attribute(in_re:PHYSICAL_CONTIGUOUS)
 >     #pragma SDS data mem_attribute(in_im:PHYSICAL_CONTIGUOUS)
@@ -95,6 +151,40 @@ In fft_top.h, add SDSoC pragma to let SDSoC estimate AXI_DMA_SIMPLE:
 >     #pragma SDS data mem_attribute(out_im:PHYSICAL_CONTIGUOUS)
 >     void fft_top( 
 >     ...
+
+
+We also want to do inlining of HW sub functions:
+>     void dummy_proc_fe( ... )
+>     {
+>     #pragma HLS INLINE
+>     ...
+>     }
+> 
+>     void dummy_proc_be( ... )
+>     {
+>     #pragma HLS INLINE
+>     ...
+>     }
+
+... and loop pipelining as usual:
+
+>     void dummy_proc_fe( ... )
+>     {
+>       ...
+>         for (i=0; i< FFT_LENGTH; i++){
+>     #pragma HLS PIPELINE
+>     	...
+>         }
+>     }
+>
+>     void dummy_proc_be( ... )
+>     {
+>       ...
+>         for (i=0; i< FFT_LENGTH; i++){
+>     #pragma HLS PIPELINE
+>     	...
+>         }
+>     }
 
 
 ## 2.4 Estimate performance
@@ -107,7 +197,7 @@ Let's estimate performance again...
 
 - Make sure _Generate bitsream_ & _Generate SD card image_ are checked in _Options_ section of _SDx Project Setting_.
 
-- Build: _Project -> Build_
+- Build the project: _Project -> Build_
 
 - Copy the contents of _sd_card_ folder & _data_ folder into SD card.
 
