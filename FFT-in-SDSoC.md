@@ -13,28 +13,39 @@ First off, create an SDSoC project named _fft_single_:
 
 Choose Zybo as platform:
 
-![Create SDSoC Project](image/12.png)
+![Select Zybo](image/12.png)
 
 ... and Linux SMP as Software platform:
 
-![Create SDSoC Project](image/13.png)
+![Select Linux SMP](image/13.png)
 
 ... we do not use Templates (select Empty Application):
 
-![Create SDSoC Project](image/14.png)
+![Select Empty Application](image/14.png)
 
-Locate fft_single example file in: _< SDSoC installation path >/2016.3/Vivado_HLS/examples/design/FFT/fft_single_
+Locate fft_single example files in: _< SDSoC installation path >/2016.3/Vivado_HLS/examples/design/FFT/fft_single_
+
+![Example source files](image/15.png)
 
 Then copy the source files (*.cpp & *.h) into "src" folder of the project.
 
+![Copy source files](image/16.png)
+
 You may also want to copy data files into the project:
+
+![Copy data folder](image/17.png)
 
 In SDx Project Settings, select _fft_top()_ as HW functions, leaving clock frequency as default:
 
+![Specify HW function](image/18.png)
+
 For quick iteration, uncheck _Generate bitsream_ & _Generate SD card image_ and check _Estimate Performance_
+
+![Project settings](image/19.png)
 
 At this point, the project would look like below:
 
+![Project overview](image/110.png)
 
 ## 2. Optimize
 ### 2.1 1st try
