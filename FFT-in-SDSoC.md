@@ -69,15 +69,15 @@ To reduce data transaction time, use sds_alloc() to allocate memory for in/out d
 
 ## 3. Build HW & Run it!
 
-- Make sure 
+- Make sure _Generate bitsream_ & _Generate SD card image_ are checked in _Options_ section of _SDx Project Setting_.
 
-- Build
+- Build: _Project -> Build_
 
-- Copy the contents of _sd_card_ folder & _data_ folder into SDCard.
+- Copy the contents of _sd_card_ folder & _data_ folder into SD card.
 
-- Insert the SDCard to your Zynq board & boot Linux
+- Insert the SD card to your Zybo & power on to boot Linux.
 
-- cd to _/mnt_ & run the program as follows: cd /mnt && /mnt/fft_single
+- _cd_ to _/mnt_ & run the program as follows: cd /mnt && /mnt/fft_single
 
 - TEST passed!
 
