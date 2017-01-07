@@ -51,9 +51,9 @@ At this point, the project would look like below:
 ### 2.1 1st try
 See whether the project compiles without any modification: _Project -> Build_
 
-The compilation log should look like this with some WARNINGs and ERRORs: 
+The compilation log (sds_fft_top.log) should look like this with some WARNINGs and ERRORs: 
 
-
+![Part of SDS log](image/201.png)
 
 ### 2.2 Modify code
 We now have to resolve these WARNINGs & ERRORs...
