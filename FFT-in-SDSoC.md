@@ -65,12 +65,16 @@ According to page 58 of UG1027 (SDSoC Environment User Guide, 2016.3), _#pragma 
 >     //#pragma HLS interface ap_fifo depth=1 port=ovflo
 >     //#pragma HLS interface ap_fifo depth=FFT_LENGTH port=in,out
 
+We also comment out the following pragmas, which will be 
+>     //#pragma HLS data_pack variable=in
+>     //#pragma HLS data_pack variable=out
+
 
 ### 2.2.2 ERRORs
 
 Since there is also a restriction on the data width of the arguments of top level function, _i.e._ arguments' data width must be of 8/16/32/64 bits, we also need to change data type of _complex<data_in_t> in[FFT_LENGTH]_ & _complex<data_out_t> out[FFT_LENGTH]_. Here, for the sake of simplicity, we define the arguments (_in_ & _out_) as 32-bit floating point (_float_), and convert data type in the HW function.
 
-- Let's redefine _fft_top()_. Note we have to define an argument for real & imaginary part　separately:
+- Let's redefine _fft_top()_. Note we have to define an argument for real & imaginary part separately. The .h file :
 
 >     void fft_top(
 >     bool direction,
@@ -79,6 +83,20 @@ Since there is also a restriction on the data width of the arguments of top leve
 >     float in_re[FFT_LENGTH], float in_im[FFT_LENGTH],
 >     float out_re[FFT_LENGTH], float out_im[FFT_LENGTH],
 >     bool* ovflo);
+
+... and .cpp file:
+
+>     void fft_top( ... )
+>     {
+>     ...
+
+>         // dummy_proc_fe(direction, &fft_config, in, xn);
+>         dummy_proc_fe(direction, &fft_config, in_re, in_im, xn);
+>         ...
+>         // dummy_proc_be(&fft_status, ovflo, xk, out);
+>         dummy_proc_be(&fft_status, ovflo, xk, out_re, out_im);
+>     }
+
 
 - We rewrite HW sub functions accordingly:
 
@@ -125,11 +143,53 @@ and main():
 >     float in_im[SAMPLES] = {0};
 >     float out_re[SAMPLES] = {0};
 >     float out_im[SAMPLES] = {0};
+>     ...
+>         // xn_input[line_no-5] = cmpxDataIn(input_data_re, input_data_im);
+>         in_re[line_no - 5] = input_data_re;
+>         in_im[line_no - 5] = input_data_im;
+>     ...
+>     // fft_top(FWD_INV, xn_input, xk_output, &ovflo);
+>     fft_top(FWD_INV, in_re, in_im, out_re, out_im, &ovflo);
+>     ...
+>             //if (golden != xk_output[i].real())
+>             if (golden.to_float() != out_re[i])
+>             {
+>     ...
+>                 cout << "Frame:" << frame << " index: " << i 
+>                      << "  Golden: " <<  golden.to_float()
+> 					 << " vs. RE Output: " << setprecision(14)
+> 					 << out_re[i] /*xk_output[i].real().to_float()*/ << endl;
+>             }
+>     ...
+>             //if (golden != xk_output[i].imag())
+>             if (golden.to_float() != out_im[i])
+>             {
+>                 error_num++;
+>                 cout << "Frame:" << frame << " index: " << i 
+>                      << "  Golden: " << golden.to_float()
+> 					 << " vs. IM Output: " << setprecision(14)
+> 					 << out_im[i] /*xk_output[i].imag().to_float()*/ << endl;
+>             }
+
+### 2.2.3 Try build again
+After building the project again, we will encounter new errors as below:
+
+
+This is because  
+
+So, we need different definition of _fft_top()_ for SW part and HW part. 
+
+
+
+
 
 ## 2.3 Optimize for performance
 
 To reduce data transaction time, use _sds_alloc()_ to allocate memory for in/out data:
-
+>     // float in_re[SAMPLES] = {0};
+>     // float in_im[SAMPLES] = {0};
+>     // float out_re[SAMPLES] = {0};
+>     // float out_im[SAMPLES] = {0};
 >     float* in_re = (float*) sds_alloc(SAMPLES*sizeof(float));
 >     float* in_im = (float*) sds_alloc(SAMPLES*sizeof(float));
 >     float* out_re = (float*) sds_alloc(SAMPLES*sizeof(float));
@@ -153,7 +213,7 @@ In _fft_top.h_, add SDSoC pragma to let SDSoC estimate AXI_DMA_SIMPLE:
 >     ...
 
 
-We also want to do inlining of HW sub functions:
+We also want to apply inlining to HW sub functions:
 >     void dummy_proc_fe( ... )
 >     {
 >     #pragma HLS INLINE
