@@ -65,7 +65,7 @@ According to page 58 of UG1027 (SDSoC Environment User Guide, 2016.3), _#pragma 
 >     //#pragma HLS interface ap_fifo depth=1 port=ovflo
 >     //#pragma HLS interface ap_fifo depth=FFT_LENGTH port=in,out
 
-We also comment out the following pragmas, which will be 
+We also comment out the following pragmas, which will lose effect after the following code change:
 >     //#pragma HLS data_pack variable=in
 >     //#pragma HLS data_pack variable=out
 
@@ -172,20 +172,27 @@ and main():
 >             }
 
 ### 2.2.3 Try build again
-After building the project again, we will encounter new errors as below:
-
+After building the project again, we will encounter new errors (linker errors) as below:
+![2nd try](image/202.png)
 
 This is because  
 
-So, we need different definition of _fft_top()_ for SW part and HW part. 
-
-
+So, we need different definitions of _fft_top()_ for SW part and HW part respectively. To do that, we use **#ifdef __SDSVHLS__** macro: 
 
 
 
 ## 2.3 Optimize for performance
 
-To reduce data transaction time, use _sds_alloc()_ to allocate memory for in/out data:
+To reduce data transaction time, use _sds_alloc()_ & _sds_free()_ to allocate/release memory for input/output data:
+
+First, we have to include header:
+
+>     #include <sstream>
+>     #include "sds_lib.h"    // for sds_***()
+>     using namespace std;
+
+... then allocate memories using _sds_alloc()_:
+
 >     // float in_re[SAMPLES] = {0};
 >     // float in_im[SAMPLES] = {0};
 >     // float out_re[SAMPLES] = {0};
@@ -203,7 +210,7 @@ To reduce data transaction time, use _sds_alloc()_ to allocate memory for in/out
 >     sds_free(out_im);
 
 
-In _fft_top.h_, add SDSoC pragma to let SDSoC estimate AXI_DMA_SIMPLE:
+Optionally _(*1)_, in _fft_top.h_, we can add SDSoC pragma to force SDSoC to estimate simple DMA (AXI_DMA_SIMPLE) for faster data transfer:
 
 >     #pragma SDS data mem_attribute(in_re:PHYSICAL_CONTIGUOUS)
 >     #pragma SDS data mem_attribute(in_im:PHYSICAL_CONTIGUOUS)
@@ -212,6 +219,7 @@ In _fft_top.h_, add SDSoC pragma to let SDSoC estimate AXI_DMA_SIMPLE:
 >     void fft_top( 
 >     ...
 
+_*1_  In this case, SDSoC automatically estimates simple DMA.
 
 We also want to apply inlining to HW sub functions:
 >     void dummy_proc_fe( ... )
@@ -250,23 +258,33 @@ We also want to apply inlining to HW sub functions:
 ## 2.4 Estimate performance
 
 Let's estimate performance again...
+![Final estimation](image/203.png)
 
+We got much better performance. Seems O.K...
 
 
 # 3. Build HW & Run it!
 
 - Make sure _Generate bitsream_ & _Generate SD card image_ are checked in _Options_ section of _SDx Project Setting_.
 
-- Build the project: _Project -> Build_
+![Project setting](image/301.png)
 
-- Copy the contents of _sd_card_ folder & _data_ folder into SD card.
+- Build the project (_Project -> Build_). Build will finish successfully.
+
+- Copy the contents of _sd_card_ folder & _data_ folder into an SD card.
+
+![SD Card image](image/302.png)
 
 - Insert the SD card to your Zybo & power on to boot Linux.
 
-- cd to /mnt (where the program is located) & run the program as follows: _cd /mnt && /mnt/fft_single_
+- cd to /mnt (where the program is located) & run the program as follows: _cd /mnt && /mnt/fft_single.elf_
 
-- TEST passed!
+![Invoke program](image/303.png)
+
+- TEST passed! We are now able to accelerate FFT on FPGA.
+
+![Final log](image/304.png)
 
 
 ***
-The SDCard files are available in the repo: _fft_single/sd_card_
+The SDCard files will be available in the repo: _fft_single/sd_card_
