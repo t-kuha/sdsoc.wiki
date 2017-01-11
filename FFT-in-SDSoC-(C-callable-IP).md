@@ -76,6 +76,7 @@ Since there is also a restriction on the data width of the arguments of top leve
 
 - Let's redefine _fft_top()_. Note we have to define an argument for real & imaginary part separately. The .h file :
 
+>     // Use generic C type for HW function arguments
 >     void fft_top(
 >     bool direction,
 >     // cmpxDataIn in[FFT_LENGTH],
@@ -89,7 +90,6 @@ Since there is also a restriction on the data width of the arguments of top leve
 >     void fft_top( ... )
 >     {
 >     ...
-
 >         // dummy_proc_fe(direction, &fft_config, in, xn);
 >         dummy_proc_fe(direction, &fft_config, in_re, in_im, xn);
 >         ...
@@ -173,17 +173,38 @@ and main():
 
 ### 2.2.3 Try build again
 After building the project again, we will encounter new errors (linker errors) as below:
+
 ![2nd try](image/202.png)
 
 This is because  
 
-So, we need different definitions of _fft_top()_ for SW part and HW part respectively. To do that, we use **#ifdef __SDSVHLS__** macro: 
+So, we need different definitions of _fft_top()_ for SW part and HW part respectively. To do that, we can use __SDSVHLS__ macro:
 
-
+>     #ifdef __SDSVHLS__
+> 
+>     void fft_top(...)
+>     {
+>     //#pragma HLS interface ap_hs port=direction
+>     ...
+>     }
+> 
+>     #else
+>     
+>     #include <stdio.h>
+>     void fft_top(
+>         bool direction,
+> 	  float in_re[FFT_LENGTH], float in_im[FFT_LENGTH],
+> 	  float out_re[FFT_LENGTH], float out_im[FFT_LENGTH],
+>         bool* ovflo)
+>     {
+>         printf("SDSoC Stub Function %s() ...\n", __FUNCTION__);
+>     }
+> 
+>     #endif
 
 ## 2.3 Optimize for performance
 
-To reduce data transaction time, use _sds_alloc()_ & _sds_free()_ to allocate/release memory for input/output data:
+To reduce data transaction time, we use _sds_alloc()_ & _sds_free()_ to allocate/release memory for input/output data:
 
 First, we have to include header:
 
@@ -210,7 +231,7 @@ First, we have to include header:
 >     sds_free(out_im);
 
 
-Optionally _(*1)_, in _fft_top.h_, we can add SDSoC pragma to force SDSoC to estimate simple DMA (AXI_DMA_SIMPLE) for faster data transfer:
+Optionally _(*1)_, in _fft_top.h_, we can add SDSoC #pragma to force SDSoC to estimate simple DMA (AXI_DMA_SIMPLE) for faster data transfer:
 
 >     #pragma SDS data mem_attribute(in_re:PHYSICAL_CONTIGUOUS)
 >     #pragma SDS data mem_attribute(in_im:PHYSICAL_CONTIGUOUS)
@@ -219,7 +240,7 @@ Optionally _(*1)_, in _fft_top.h_, we can add SDSoC pragma to force SDSoC to est
 >     void fft_top( 
 >     ...
 
-_*1_  In this case, SDSoC automatically estimates simple DMA.
+_*1_  In this case, SDSoC automatically estimates simple DMA so we actually don't have to add those #pragmas...
 
 We also want to apply inlining to HW sub functions:
 >     void dummy_proc_fe( ... )
@@ -258,6 +279,7 @@ We also want to apply inlining to HW sub functions:
 ## 2.4 Estimate performance
 
 Let's estimate performance again...
+
 ![Final estimation](image/203.png)
 
 We got much better performance. Seems O.K...
@@ -287,4 +309,4 @@ We got much better performance. Seems O.K...
 
 
 ***
-The SDCard files will be available in the repo: _fft_single/sd_card_
+The SD Card files will be available in the repo: _fft_single/sd_card_
