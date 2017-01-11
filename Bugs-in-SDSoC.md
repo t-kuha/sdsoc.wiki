@@ -1,1 +1,1 @@
-- If HW function(s) are not specified and "Enable event tracing" option is checked in the _Options_ section of _Project Settings_, building project fails due to an error.
+- If HW function(s) are not specified and "Enable event tracing" option is checked in the _Options_ section of _Project Settings_, building project fails due to an error. (Found in SDSoC 2016.3 for Windows)
