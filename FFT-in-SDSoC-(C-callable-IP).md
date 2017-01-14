@@ -176,12 +176,10 @@ After building the project again, we will encounter new errors (linker errors) a
 
 ![2nd try](image/202.png)
 
-This is because  
-
-So, we need different definitions of _fft_top()_ for SW part and HW part respectively. To do that, we can use __SDSVHLS__ macro:
+So, we need different definitions of _fft_top()_ for SW part and HW part respectively. To do that, we can use  \_\_SDSVHLS\_\_ macro:
 
 >     #ifdef __SDSVHLS__
-> 
+>     // This part is compiled into HW function by Vivado HLS
 >     void fft_top(...)
 >     {
 >     //#pragma HLS interface ap_hs port=direction
@@ -190,6 +188,7 @@ So, we need different definitions of _fft_top()_ for SW part and HW part respect
 > 
 >     #else
 >     
+>     // This part is compiled as SW function by gcc and calls HW function
 >     #include <stdio.h>
 >     void fft_top(
 >         bool direction,
@@ -204,7 +203,10 @@ So, we need different definitions of _fft_top()_ for SW part and HW part respect
 
 ### 2.2.4 Build succeeded
 
+After all those changes, the project will build with no errors. But estimated performance is unreasonably low... (meaning it takes about 3 sec. per execution.)
+
 ![2nd try](image/203.png)
+
 
 ## 2.3 Optimize for performance
 
@@ -244,9 +246,10 @@ Optionally _(*1)_, in _fft_top.h_, we can add SDSoC #pragma to force SDSoC to es
 >     void fft_top( 
 >     ...
 
-_*1_  In this case, SDSoC automatically estimates simple DMA so we actually don't have to add those #pragmas...
+_*1  In this case, SDSoC automatically estimates simple DMA so we actually don't have to add those #pragmas..._
 
-We also want to apply inlining to HW sub functions:
+To reduce function execution time, we also want to apply inlining to HW sub functions:
+
 >     void dummy_proc_fe( ... )
 >     {
 >     #pragma HLS INLINE
@@ -280,13 +283,13 @@ We also want to apply inlining to HW sub functions:
 >     }
 
 
-## 2.4 Estimate performance
+## 2.4 Estimate final performance
 
 Let's estimate performance again...
 
 ![Final estimation](image/204.png)
 
-We got much better performance. Seems O.K...
+We got way shorter estimated cycles & a bit less resource utilization. Seems O.K...
 
 
 # 3. Build HW & Run it!
@@ -295,9 +298,9 @@ We got much better performance. Seems O.K...
 
 ![Project setting](image/301.png)
 
-- Build the project (_Project -> Build_). Build will finish successfully.
+- Then build the project (_Project -> Build_), which  will finish successfully. Below is Data Motion Network result. We can see simple DMA is implemented for in/out data.
 
-![Build result](image/301.png)
+![Data motion network report](image/302.png)
 
 - Copy the contents of _sd_card_ folder & _data_ folder into an SD card.
 
@@ -305,14 +308,14 @@ We got much better performance. Seems O.K...
 
 - Insert the SD card to your Zybo & power on to boot Linux.
 
-- cd to /mnt (where the program is located) & run the program as follows: _cd /mnt && /mnt/fft_single.elf_
+- cd to /mnt (where the program is located) & run the program as follows:
 
 ![Invoke program](image/304.png)
 
-- TEST passed! We are now able to accelerate FFT on FPGA.
+- Test PASSED!!! We are now able to accelerate FFT on FPGA without writing FFT code.
 
 ![Final log](image/305.png)
 
 
 ***
-The SD Card files will be available in the repo: _fft_single/sd_card_
+The SD Card files (except for image.ub) is available in the repo: _fft_single/sd_card_
