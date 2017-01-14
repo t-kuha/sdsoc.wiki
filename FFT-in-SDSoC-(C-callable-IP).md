@@ -202,6 +202,10 @@ So, we need different definitions of _fft_top()_ for SW part and HW part respect
 > 
 >     #endif
 
+### 2.2.4 Build succeeded
+
+![2nd try](image/203.png)
+
 ## 2.3 Optimize for performance
 
 To reduce data transaction time, we use _sds_alloc()_ & _sds_free()_ to allocate/release memory for input/output data:
@@ -280,7 +284,7 @@ We also want to apply inlining to HW sub functions:
 
 Let's estimate performance again...
 
-![Final estimation](image/203.png)
+![Final estimation](image/204.png)
 
 We got much better performance. Seems O.K...
 
@@ -293,19 +297,21 @@ We got much better performance. Seems O.K...
 
 - Build the project (_Project -> Build_). Build will finish successfully.
 
+![Build result](image/301.png)
+
 - Copy the contents of _sd_card_ folder & _data_ folder into an SD card.
 
-![SD Card image](image/302.png)
+![SD Card image](image/303.png)
 
 - Insert the SD card to your Zybo & power on to boot Linux.
 
 - cd to /mnt (where the program is located) & run the program as follows: _cd /mnt && /mnt/fft_single.elf_
 
-![Invoke program](image/303.png)
+![Invoke program](image/304.png)
 
 - TEST passed! We are now able to accelerate FFT on FPGA.
 
-![Final log](image/304.png)
+![Final log](image/305.png)
 
 
 ***
