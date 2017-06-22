@@ -2,3 +2,5 @@
 
 - HLS behaves differently in Windows version and Linux version of Vivado HLS/SDSoC (Found in version 2016.4). 
  Concretely, if -std=c++0x or cxx11 option is specified in synthesis, Windows version of Vivado HLS (probably LLVM backend) causes errors while Linux version finishes without an error.
+
+- If HW function is stubbed and "Estimate Performance" option is enabled, the code for SW (gcc) is built, but not for HW. (Found in SDSoC 2016.4 for Windows)
