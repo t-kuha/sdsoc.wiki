@@ -24,9 +24,9 @@
   PLATFORM = zybo
   # Remove "-std=c++11" flag, which is unnecessary and causes compilation error
   # Specify target os as Linux
-  # Fix function name typo (boxfilter -> boxFilter)
+  # Fix function name typo (boxfilter -> boxFilter) & include path
   SDSCC_FLAGS = -sds-pf ${PLATFORM} -sds-sys-config linux ${VERBOSE} \
-  -sds-hw "xf::boxFilter<0,3,2,1080, 1920,1>" xf_box_filter_accel.cpp -files ../include/imgproc/xf_box_filter.hpp -clkid 2 -sds-end -dmclkid 2
+  -sds-hw "xf::boxFilter<0,3,2,1080, 1920,1>" xf_box_filter_accel.cpp -files ../../include/imgproc/xf_box_filter.hpp -clkid 2 -sds-end -dmclkid 2
   
   ...
   
