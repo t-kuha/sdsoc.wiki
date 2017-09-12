@@ -44,6 +44,20 @@
   ```
 
 
+### Via SDx IDE
+- Select HW-accelerated function ( xF::***() ):
+
+  - Select "Add Hardware Functions" 
+
+  - Expand "Show Includes" section and check include directory of xfOpenCV
+
+  - Enter HW function name into the text box at the top of the dialog
+
+  - Wait a while and select the HW function name from "Matching items:" list
+
+  - Run build
+
+
 ### Copy the content of _sd_card_ folder into SD card & run example
 ```shell
 # SW only
