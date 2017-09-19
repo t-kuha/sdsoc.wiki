@@ -1,11 +1,11 @@
 - SDSoC: 2017.2 
 - Platform: Zybo (@ 100 MHz)
 
-### 0.
+### 0. malloc()
 
 ```C
 #include <iostream>
-#include <string.h>
+#include <stdlib.h>
 
 #define		_IMG_MAX_COLS_		1920
 #define		_IMG_MAX_ROWS_		1080
@@ -39,7 +39,35 @@ int main(int argc, char* argv[])
 }
 ```
 
+__Estimated cycles:__ 15616961
 
+__Resource utilization__
+
+| Resource | Used (Total) | Used (HLS) | Available |
+|:--------:|-------------:|-----------:|----------:|
+|DSP       |0             |0           |80         |
+|BRAM      |8             |0           |120        |
+|LUT       |4334          |127         |17500      |
+|FF        |5634          |36          |35200      |
+
+
+__Data Motion Network__
+
+| IP Port | Direction | Declared Size (bytes) | Pragmas | Connection |
+|:-------:|:---------:|----------------------:|:-------:|:----------:|
+|src      |IN         | 2073600*1             |         | ps7_S_AXI_ACP:AXIDMA_SG |
+|dst      |IN         | 2073600*1             |         | ps7_S_AXI_ACP:AXIDMA_SG  |
+
+
+__Accelerator Callsites__
+
+| IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
+|:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
+|src      |2073600                | paged               | 2117715             | 3659437       |
+|dst      |2073600                | paged               | 2117715             | 3659437       |
+
+
+***
 
 ### 1. 
 
@@ -93,18 +121,18 @@ __Resource utilization__
 
 __Data Motion Network__
 
-| IP Port | Direction | Declared Size(bytes) | Pragmas | Connection |
-|:-------:|:---------:|---------------------:|:-------:|:----------:|
-|src      |IN         | 2073600*1            |         |ps7_S_AXI_ACP:AXIDMA_SIMPLE |
-|dst      |IN         | 2073600*1            |         |ps7_S_AXI_ACP:AXIDMA_SIMPLE |
+| IP Port | Direction | Declared Size (bytes) | Pragmas | Connection |
+|:-------:|:---------:|----------------------:|:-------:|:----------:|
+|src      |IN         | 2073600*1             |         |ps7_S_AXI_ACP:AXIDMA_SIMPLE |
+|dst      |IN         | 2073600*1             |         |ps7_S_AXI_ACP:AXIDMA_SIMPLE |
 
 
 __Accelerator Callsites__
 
-| IP Port | Transfer Size(bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
-|:-------:|---------------------:|:-------------------:|--------------------:|--------------:|
-|src      |2073600               | contiguous          | 1154                | 3457182       |
-|dst      |2073600               | contiguous          | 1154                | 3457182       |
+| IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
+|:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
+|src      |2073600                | contiguous          | 1154                | 3457182       |
+|dst      |2073600                | contiguous          | 1154                | 3457182       |
 
 
 ***
@@ -160,18 +188,18 @@ __Resource utilization__
 
 __Data Motion Network__
 
-| IP Port | Direction | Declared Size(bytes) | Pragmas | Connection |
-|:-------:|:---------:|---------------------:|:-------:|:----------:|
-|src      |IN         | 2073600*1            |         |ps7_S_AXI_HP0:AXIDMA_SIMPLE |
-|dst      |IN         | 2073600*1            |         |ps7_S_AXI_HP0:AXIDMA_SIMPLE |
+| IP Port | Direction | Declared Size (bytes) | Pragmas | Connection |
+|:-------:|:---------:|----------------------:|:-------:|:----------:|
+|src      |IN         | 2073600*1             |         |ps7_S_AXI_HP0:AXIDMA_SIMPLE |
+|dst      |IN         | 2073600*1             |         |ps7_S_AXI_HP0:AXIDMA_SIMPLE |
 
 
 __Accelerator Callsites__
 
-| IP Port | Transfer Size(bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
-|:-------:|---------------------:|:-------------------:|--------------------:|--------------:|
-|src      |2073600               | contiguous          | 1134                | 3457194       |
-|dst      |2073600               | contiguous          | 1134                | 3457194       |
+| IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
+|:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
+|src      |2073600                | contiguous          | 1134                | 3457194       |
+|dst      |2073600                | contiguous          | 1134                | 3457194       |
 
 
 
