@@ -1,7 +1,47 @@
 - SDSoC: 2017.2 
 - Platform: Zybo (@ 100 MHz)
 
-### 1. sds_alloc(), 2073600 Byte,
+### 0.
+
+```C
+#include <iostream>
+#include <string.h>
+
+#define		_IMG_MAX_COLS_		1920
+#define		_IMG_MAX_ROWS_		1080
+
+typedef 	unsigned char	data_t;
+
+
+#pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
+void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
+{
+	for(int r = 0; r < _IMG_MAX_ROWS_; r++){
+		for(int c = 0; c < _IMG_MAX_COLS_; c++){
+			dst[r*_IMG_MAX_COLS_ + c] = src[r*_IMG_MAX_COLS_ + c];
+		}
+	}
+}
+
+
+int main(int argc, char* argv[])
+{
+
+	data_t* src = (data_t*) malloc(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+	data_t* dst = (data_t*) malloc(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+
+	hw(src, dst);
+
+	free(src);
+	free(dst);
+
+	return 0;
+}
+```
+
+
+
+### 1. 
 
 ```C
 #include <iostream>
@@ -62,7 +102,7 @@ __Data Motion Network__
 __Accelerator Callsites__
 
 | IP Port | Transfer Size(bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
-|:-------:|:--------------------:|--------------------:|:-------------------:|:-------------:|
+|:-------:|---------------------:|:-------------------:|--------------------:|--------------:|
 |src      |2073600               | contiguous          | 1154                | 3457182       |
 |dst      |2073600               | contiguous          | 1154                | 3457182       |
 
@@ -129,7 +169,7 @@ __Data Motion Network__
 __Accelerator Callsites__
 
 | IP Port | Transfer Size(bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
-|:-------:|:--------------------:|--------------------:|:-------------------:|:-------------:|
+|:-------:|---------------------:|:-------------------:|--------------------:|--------------:|
 |src      |2073600               | contiguous          | 1134                | 3457194       |
 |dst      |2073600               | contiguous          | 1134                | 3457194       |
 
