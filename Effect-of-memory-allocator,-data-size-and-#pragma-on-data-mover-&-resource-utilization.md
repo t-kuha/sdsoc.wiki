@@ -203,4 +203,72 @@ __Accelerator Callsites__
 
 
 
- 
+***
+
+### 4
+
+```C
+#include <iostream>
+#include "ap_int.h"
+#include <stdlib.h>
+
+#define		_IMG_MAX_COLS_		1920
+#define		_IMG_MAX_ROWS_		1080
+
+typedef 	int		data_t;
+
+
+#pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
+#pragma SDS data zero_copy(src[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_], dst[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
+void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
+{
+	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
+		for(ap_uint<11> c = 0; c < _IMG_MAX_COLS_; c++){
+#pragma HLS PIPELINE
+			dst[r*_IMG_MAX_COLS_ + c] = src[r*_IMG_MAX_COLS_ + c];
+		}
+	}
+}
+
+
+int main(int argc, char* argv[])
+{
+
+	data_t* src = (data_t*) malloc(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+	data_t* dst = (data_t*) malloc(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+
+	hw(src, dst);
+
+	free(src);
+	free(dst);
+
+	return 0;
+}
+```
+
+__Estimated cycles:__ 94349532
+
+__Resource utilization__
+
+| Resource | Used (Total) | Used (HLS) | Available |
+|:--------:|-------------:|-----------:|----------:|
+|DSP       |0             |0           |80         |
+|BRAM      |2             |0           |120        |
+|LUT       |3584          |3584        |17500      |
+|FF        |3869          |3869        |35200      |
+
+
+__Data Motion Network__
+
+| IP Port | Direction | Declared Size (bytes) | Pragmas | Connection |
+|:-------:|:---------:|----------------------:|:-------:|:----------:|
+|src      |IN         | 2073600*4             | length:(1080*1920) data_mover:zero_copy |ps7_S_AXI_HP0:AXIMM:0xC |
+|dst      |IN         | 2073600*4             | length:(1080*1920) data_mover:zero_copy |ps7_S_AXI_HP0:AXIMM:0xC |
+
+
+__Accelerator Callsites__
+
+| IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
+|:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
+|src      |(1080*1920) * 4        | contiguous          | 684                 | 13934301      |
+|dst      |(1080*1920) * 4        | contiguous          | 684                 | 13934301      |
