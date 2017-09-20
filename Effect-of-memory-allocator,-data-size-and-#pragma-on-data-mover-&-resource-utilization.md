@@ -82,7 +82,6 @@ __Accelerator Callsites__
 typedef 	unsigned char		data_t;
 
 #pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
-//#pragma SDS data zero_copy(src[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_], dst[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
 void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
 {
 	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
@@ -108,7 +107,7 @@ int main(int argc, char* argv[])
 }
 ```
 
-__Estimated cycles:__ 13496180
+__Estimated cycles:__ 13482167
 
 __Resource utilization__
 
@@ -116,8 +115,8 @@ __Resource utilization__
 |:--------:|-------------:|-----------:|----------:|
 |DSP       |0             |0           |80         |
 |BRAM      |16            |0           |120        |
-|LUT       |8541          |141         |17500      |
-|FF        |11232         |27          |35200      |
+|LUT       |8555          |141         |17500      |
+|FF        |11223         |27          |35200      |
 
 
 __Data Motion Network__
@@ -132,8 +131,8 @@ __Accelerator Callsites__
 
 | IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
 |:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
-|src      |2073600                | contiguous          | 1134                | 3457194       |
-|dst      |2073600                | contiguous          | 1134                | 3457194       |
+|src      |2073600                | contiguous          | 1154                | 3457182       |
+|dst      |2073600                | contiguous          | 1154                | 3457182       |
 
 ***
 ### 2. 
@@ -202,9 +201,7 @@ __Accelerator Callsites__
 |dst      |2073600                | contiguous          | 1134                | 3457194       |
 
 
-
 ***
-
 ### 4
 
 ```C
