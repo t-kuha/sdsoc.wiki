@@ -5,7 +5,6 @@
 
 ```C
 #include <iostream>
-//#include "sds_lib.h"
 #include "ap_int.h"
 #include <stdlib.h>
 
@@ -94,7 +93,6 @@ void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IM
 
 int main(int argc, char* argv[])
 {
-
 	data_t* src = (data_t*) sds_alloc(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
 	data_t* dst = (data_t*) sds_alloc(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
 
@@ -133,6 +131,93 @@ __Accelerator Callsites__
 |:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
 |src      |2073600                | contiguous          | 1154                | 3457182       |
 |dst      |2073600                | contiguous          | 1154                | 3457182       |
+
+
+***
+### 1.5
+
+```C
+#include <iostream>
+#include "sds_lib.h"
+#include "ap_int.h"
+
+#define		_IMG_MAX_COLS_		1920
+#define		_IMG_MAX_ROWS_		1080
+
+typedef 	unsigned char		data_t;
+
+#pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
+void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
+{
+#ifdef __SDSVHLS__
+	data_t tmp[_IMG_MAX_ROWS_*_IMG_MAX_COLS_];
+#else
+	data_t* tmp;
+	tmp = new data_t [_IMG_MAX_ROWS_*_IMG_MAX_COLS_];
+#endif
+
+#pragma HLS DATAFLOW
+
+	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
+		for(ap_uint<11> c = 0; c < _IMG_MAX_COLS_; c++){
+#pragma HLS PIPELINE
+			tmp[r*_IMG_MAX_COLS_ + c] = src[r*_IMG_MAX_COLS_ + c];
+		}
+	}
+
+	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
+		for(ap_uint<11> c = 0; c < _IMG_MAX_COLS_; c++){
+#pragma HLS PIPELINE
+			dst[r*_IMG_MAX_COLS_ + c] = tmp[r*_IMG_MAX_COLS_ + c];
+		}
+	}
+
+#ifndef __SDSVHLS__
+	delete [] tmp;
+#endif
+}
+
+int main(int argc, char* argv[])
+{
+	data_t* src = (data_t*) sds_alloc/*_non_cacheable*/(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+	data_t* dst = (data_t*) sds_alloc/*_non_cacheable*/(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+
+	hw(src, dst);
+
+	sds_free(src);
+	sds_free(dst);
+
+	return 0;
+}
+```
+
+__Estimated cycles:__ 13482174
+
+__Resource utilization__
+
+| Resource | Used (Total) | Used (HLS) | Available |
+|:--------:|-------------:|-----------:|----------:|
+|DSP       |0             |0           |80         |
+|BRAM      |16            |0           |120        |
+|LUT       |8556          |342         |17500      |
+|FF        |11255         |59          |35200      |
+
+
+__Data Motion Network__
+
+| IP Port | Direction | Declared Size (bytes) | Pragmas | Connection |
+|:-------:|:---------:|----------------------:|:-------:|:----------:|
+|src      |IN         | 2073600*1             |         | ps7_S_AXI_ACP:AXIDMA_SIMPLE |
+|dst      |IN         | 2073600*1             |         | ps7_S_AXI_ACP:AXIDMA_SIMPLE |
+
+
+__Accelerator Callsites__
+
+| IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
+|:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
+|src      |2073600                | contiguous          | 1154                | 3457182       |
+|dst      |2073600                | contiguous          | 1154                | 3457182       |
+
 
 ***
 ### 2. 
@@ -351,7 +436,6 @@ __Accelerator Callsites__
 typedef 	int		data_t;
 
 #pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
-//#pragma SDS data zero_copy(src[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_], dst[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
 void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
 {
 	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
@@ -412,7 +496,6 @@ __Accelerator Callsites__
 ```C
 #include <iostream>
 #include "sds_lib.h"
-//#include <stdlib.h>
 #include "ap_int.h"
 
 #define		_IMG_MAX_COLS_		1920
@@ -422,7 +505,6 @@ typedef 	int		data_t;
 
 #pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
 #pragma SDS data mem_attribute(src:PHYSICAL_CONTIGUOUS, dst:PHYSICAL_CONTIGUOUS)
-//#pragma SDS data zero_copy(src[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_], dst[0:_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
 void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
 {
 	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
