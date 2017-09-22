@@ -646,3 +646,87 @@ __Accelerator Callsites__
 |dst      |8294400                | PHYSICAL_CONTIGUOUS | 26956800            | 26956800      |
 
 
+***
+### 6.5
+
+```C
+#include <iostream>
+#include "sds_lib.h"
+#include "ap_int.h"
+
+#define		_IMG_MAX_COLS_		1920
+#define		_IMG_MAX_ROWS_		1080
+
+typedef 	int		data_t;
+
+#pragma SDS data access_pattern(src:SEQUENTIAL, dst:SEQUENTIAL)
+void hw(data_t src[_IMG_MAX_ROWS_*_IMG_MAX_COLS_], data_t dst[_IMG_MAX_ROWS_*_IMG_MAX_COLS_])
+{
+#ifdef __SDSVHLS__
+	data_t tmp[_IMG_MAX_ROWS_*_IMG_MAX_COLS_];
+#else
+	data_t* tmp;
+	tmp = new data_t [_IMG_MAX_ROWS_*_IMG_MAX_COLS_];
+#endif
+
+#pragma HLS DATAFLOW
+
+	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
+		for(ap_uint<11> c = 0; c < _IMG_MAX_COLS_; c++){
+#pragma HLS PIPELINE
+			tmp[r*_IMG_MAX_COLS_ + c] = src[r*_IMG_MAX_COLS_ + c];
+		}
+	}
+
+	for(ap_uint<11> r = 0; r < _IMG_MAX_ROWS_; r++){
+		for(ap_uint<11> c = 0; c < _IMG_MAX_COLS_; c++){
+#pragma HLS PIPELINE
+			dst[r*_IMG_MAX_COLS_ + c] = tmp[r*_IMG_MAX_COLS_ + c];
+		}
+	}
+
+#ifndef __SDSVHLS__
+	delete [] tmp;
+#endif
+}
+
+int main(int argc, char* argv[])
+{
+	data_t* src = (data_t*) sds_alloc_non_cacheable(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+	data_t* dst = (data_t*) sds_alloc_non_cacheable(_IMG_MAX_ROWS_*_IMG_MAX_COLS_*sizeof(data_t));
+
+	hw(src, dst);
+
+	sds_free(src);
+	sds_free(dst);
+
+	return 0;
+}
+```
+
+__Estimated cycles:__ 13831198
+
+__Resource utilization__
+
+| Resource | Used (Total) | Used (HLS) | Available |
+|:--------:|-------------:|-----------:|----------:|
+|DSP       |0             |0           |80         |
+|BRAM      |8             |0           |120        |
+|LUT       |8756          |342         |17500      |
+|FF        |11255         |59          |35200      |
+
+
+__Data Motion Network__
+
+| IP Port | Direction | Declared Size (bytes) | Pragmas | Connection |
+|:-------:|:---------:|----------------------:|:-------:|:----------:|
+|src      |IN         | 2073600*4             |         | ps7_S_AXI_HP0:AXIDMA_SIMPLE |
+|dst      |IN         | 2073600*4             |         | ps7_S_AXI_HP0:AXIDMA_SIMPLE |
+
+
+__Accelerator Callsites__
+
+| IP Port | Transfer Size (bytes) | Paged or Contiguous | Datamover Setup Time| Transfer Time |
+|:-------:|----------------------:|:-------------------:|--------------------:|--------------:|
+|src      |8294400                | contiguous          | 1518                | 13825565      |
+|dst      |8294400                | contiguous          | 1518                | 13825565      |
