@@ -1,0 +1,25 @@
+## Frameworks
+
+#### fpgaConvNet
+- http://cas.ee.ic.ac.uk/people/sv1310/fpgaConvNet.html
+
+#### dnnWeaver
+- https://bitbucket.org/hsharma35/dnnweaver.public
+
+#### Halide to FPGA (Beta)
+- https://www.halide2fpga.com/
+
+#### 
+- 
+
+#### 
+- 
+
+***
+## Papers
+- Acceleration of Deep Learning on FPGA: http://scholar.uwindsor.ca/cgi/viewcontent.cgi?article=6949&context=etd
+
+
+***
+## Courses
+- ECE 5775 - High-Level Digital Design Automation (Cornell): https://web.csl.cornell.edu/courses/ece5775/
