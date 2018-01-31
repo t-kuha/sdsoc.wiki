@@ -1,19 +1,28 @@
 ## Frameworks
 
+#### HIPACC
+- C/C++ -> HLS
+- http://hipacc-lang.org/
+
+
 #### fpgaConvNet
 - http://cas.ee.ic.ac.uk/people/sv1310/fpgaConvNet.html
+
 
 #### dnnWeaver
 - C/C++ -> HDL
 - https://bitbucket.org/hsharma35/dnnweaver.public
 
+
 #### Halide to FPGA (Beta)
 - https://www.halide2fpga.com/
+
 
 #### Rigel
 - lua -> HDL
 - http://graphics.stanford.edu/papers/rigel/rigel.pdf
 - https://github.com/jameshegarty/rigel
+
 
 #### 
 - 
