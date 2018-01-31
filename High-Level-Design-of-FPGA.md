@@ -9,8 +9,9 @@
 #### Halide to FPGA (Beta)
 - https://www.halide2fpga.com/
 
-#### 
-- 
+#### Rigel
+- http://graphics.stanford.edu/papers/rigel/rigel.pdf
+- https://github.com/jameshegarty/rigel
 
 #### 
 - 
