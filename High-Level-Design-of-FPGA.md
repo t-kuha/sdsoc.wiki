@@ -5,6 +5,11 @@
 - http://hipacc-lang.org/
 
 
+#### Halide-HLS
+- Halide -> HLS
+- https://github.com/jingpu/Halide-HLS
+
+
 #### fpgaConvNet
 - http://cas.ee.ic.ac.uk/people/sv1310/fpgaConvNet.html
 
